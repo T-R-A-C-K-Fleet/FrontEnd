@@ -94,8 +94,18 @@ with no server rewrites.
 
 ## Role-based access
 
-The frontend stores the authenticated role in session storage and restricts dashboard routes and
-sidebar links. Supported roles are `admin`, `fleet_manager`, and `driver`. The login page will use
-`/api/auth/login` when implemented and read the role from the response (or JWT role claims). Until
-the included backend authentication scaffold is implemented, its 501/404 response is treated as
-the local demo-login fallback; this is for UI development only and must not be considered secure.
+The frontend derives the session role from the organization email and restricts dashboard routes
+and sidebar links. Emails at `@track.eg.co` are admins, emails at `@company.co` are fleet managers,
+and other valid organization email domains are drivers. The login and sign-up screens do not expose
+a role selector.
+
+The login page uses `/api/auth/login` when implemented. Until the included backend authentication
+scaffold is implemented, its 501/404 response is treated as the local demo-login fallback; this is
+for UI development only and must not be considered secure.
+
+Two frontend demo accounts are available while the backend is unavailable:
+
+| Account | Password | Role |
+| --- | --- | --- |
+| `admin@track.eg.co` | `Admin123!` | Admin |
+| `fleet.manager@company.co` | `Fleet123!` | Fleet manager |

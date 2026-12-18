@@ -4,12 +4,34 @@ export const ROLES = {
   DRIVER: 'driver',
 };
 
+export const STATIC_ACCOUNTS = {
+  'admin@track.eg.co': {
+    password: 'Admin123!',
+    role: ROLES.ADMIN,
+  },
+  'fleet.manager@company.co': {
+    password: 'Fleet123!',
+    role: ROLES.FLEET_MANAGER,
+  },
+};
+
 const SESSION_KEY = 'track-fleet-session';
 
 export function normalizeRole(role) {
   if (!role) return '';
   const value = Array.isArray(role) ? role[0] : role;
   return String(value).trim().toLowerCase().replace(/[\s-]+/g, '_');
+}
+
+export function roleFromEmail(email) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const domain = normalizedEmail.includes('@')
+    ? normalizedEmail.slice(normalizedEmail.lastIndexOf('@') + 1)
+    : '';
+
+  if (domain === 'track.eg.co') return ROLES.ADMIN;
+  if (domain === 'company.co') return ROLES.FLEET_MANAGER;
+  return ROLES.DRIVER;
 }
 
 export function getSession() {

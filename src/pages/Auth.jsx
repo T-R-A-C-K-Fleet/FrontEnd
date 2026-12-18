@@ -1,31 +1,33 @@
 import { useState } from 'react';
 import { PublicNav } from '../components/Layout.jsx';
 import ProviderLogo from '../components/ProviderLogo.jsx';
-import { setSession } from '../auth.js';
+import { roleFromEmail, setSession, STATIC_ACCOUNTS } from '../auth.js';
 
 export default function Auth({ signup = false, go }) {
   const [error, setError] = useState('');
-
-  const decodeTokenRole = (token) => {
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      return payload.role || payload.roles?.[0] || payload.groups?.[0] || '';
-    } catch {
-      return '';
-    }
-  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
     const data = new FormData(event.currentTarget);
-    const selectedRole = data.get('role') || 'fleet_manager';
-    const email = data.get('email');
-    const password = data.get('password');
+    const email = String(data.get('email') || '').trim();
+    const password = String(data.get('password') || '');
+    const role = roleFromEmail(email);
 
     if (signup) {
-      setSession({ role: selectedRole });
+      setSession({ role });
       go('signin');
+      return;
+    }
+
+    const staticAccount = STATIC_ACCOUNTS[email.toLowerCase()];
+    if (staticAccount) {
+      if (password !== staticAccount.password) {
+        setError('Invalid password for this static account.');
+        return;
+      }
+      setSession({ role: staticAccount.role });
+      go('overview');
       return;
     }
 
@@ -38,8 +40,6 @@ export default function Auth({ signup = false, go }) {
       if (response.ok) {
         const payload = await response.json();
         const token = payload.token || payload.accessToken || payload.jwt;
-        const role = payload.role?.roleName || payload.role || payload.roles?.[0] || decodeTokenRole(token);
-        if (!role) throw new Error('The login response did not include a role.');
         setSession({ role, token });
         go('overview');
         return;
@@ -57,7 +57,18 @@ export default function Auth({ signup = false, go }) {
       }
     }
 
-    setSession({ role: selectedRole });
+    setSession({ role });
+    go('overview');
+  };
+
+  const handleSocialLogin = (event) => {
+    const form = event.currentTarget.form;
+    const emailInput = form?.elements.email;
+    if (!emailInput?.checkValidity()) {
+      emailInput?.reportValidity();
+      return;
+    }
+    setSession({ role: roleFromEmail(emailInput.value) });
     go('overview');
   };
 
@@ -78,20 +89,12 @@ export default function Auth({ signup = false, go }) {
             ) : null}
             <label>Organization Email<input type="email" name="email" placeholder="john.doe@track.org" required /></label>
             <label>Password<input type="password" name="password" placeholder={signup ? 'john.doe@track.org' : 'Password'} required /></label>
-            <label>
-              Role
-              <select name="role" defaultValue="fleet_manager">
-                <option value="admin">Admin</option>
-                <option value="fleet_manager">Fleet manager</option>
-                <option value="driver">Driver</option>
-              </select>
-            </label>
             {error && <p role="alert">{error}</p>}
             <button className="button button-blue auth-submit" type="submit">{signup ? 'Sign up' : 'Login'}</button>
             <div className="social-separator"><span />{signup ? 'or Sign up with' : 'or Login with'}<span /></div>
             <div className="social-buttons">
               {['apple', 'google', 'microsoft'].map((provider) => (
-                <button key={provider} type="button" className={'social ' + provider} aria-label={'Continue with ' + provider} onClick={() => { setSession({ role: 'fleet_manager' }); go('overview'); }}>
+                <button key={provider} type="button" className={'social ' + provider} aria-label={'Continue with ' + provider} onClick={handleSocialLogin}>
                   <ProviderLogo provider={provider} />
                 </button>
               ))}
