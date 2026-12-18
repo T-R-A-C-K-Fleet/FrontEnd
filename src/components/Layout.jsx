@@ -14,8 +14,8 @@ export function PublicNav({ auth = false }) {
         <a href="#/home#pricing">Pricing</a>
       </nav>
       <div className="public-actions">
-        <a href="#/signin">Login</a>
-        <a className="button button-blue nav-cta" href={`#/${auth === 'signin' ? 'signin' : 'signup'}`}>{auth === 'signin' ? 'Sign In' : 'Sign up'}</a>
+        <a className="button nav-login" href="#/signin" aria-current={auth === 'signin' ? 'page' : undefined}>Login</a>
+        <a className="button button-blue nav-cta" href="#/signup" aria-current={auth === 'signup' ? 'page' : undefined}>Sign up</a>
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setOpen((o) => !o)}>☰</button>
       </div>
     </header>

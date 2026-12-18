@@ -81,6 +81,10 @@ export default function Auth({ signup = false, go }) {
             <img src={'/assets/' + (signup ? 'signup-truck.png' : 'signin-truck.png')} alt="Illustrated delivery truck" />
           </div>
           <form className="auth-form" onSubmit={handleSubmit}>
+            <div className="auth-form-heading">
+              <h1>{signup ? 'Create your account' : 'Welcome back'}</h1>
+              <p>{signup ? 'Set up your T.R.A.C.K. account.' : 'Log in to your T.R.A.C.K. account.'}</p>
+            </div>
             {signup ? (
               <div className="field-row">
                 <label>First Name<input name="first" placeholder="John" required /></label>
@@ -88,7 +92,7 @@ export default function Auth({ signup = false, go }) {
               </div>
             ) : null}
             <label>Organization Email<input type="email" name="email" placeholder="john.doe@track.org" required /></label>
-            <label>Password<input type="password" name="password" placeholder={signup ? 'john.doe@track.org' : 'Password'} required /></label>
+            <label>Password<input type="password" name="password" placeholder="Password" required /></label>
             {error && <p role="alert">{error}</p>}
             <button className="button button-blue auth-submit" type="submit">{signup ? 'Sign up' : 'Login'}</button>
             <div className="social-separator"><span />{signup ? 'or Sign up with' : 'or Login with'}<span /></div>
@@ -99,6 +103,10 @@ export default function Auth({ signup = false, go }) {
                 </button>
               ))}
             </div>
+            <p className="auth-switch">
+              {signup ? 'Already have an account?' : 'New to T.R.A.C.K.?'}{' '}
+              <a href={signup ? '#/signin' : '#/signup'}>{signup ? 'Log in' : 'Sign up'}</a>
+            </p>
           </form>
         </div>
       </main>
