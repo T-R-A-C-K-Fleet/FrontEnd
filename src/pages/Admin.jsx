@@ -73,7 +73,6 @@ export default function Admin({ trucks, selectedTruck, setSelectedTruck, linkDev
                 Role
                 <select name="role" defaultValue="Fleet manager">
                   <option>Fleet manager</option>
-                  <option>Dispatcher</option>
                   <option>Maintenance</option>
                   <option>Driver</option>
                 </select>
@@ -85,7 +84,7 @@ export default function Admin({ trucks, selectedTruck, setSelectedTruck, linkDev
           <article className="panel pending-card">
             <b>Pending invitation</b>
             <div>
-              <div><strong>Morgan Lee</strong><small>Dispatcher · Sent today</small></div>
+              <div><strong>Morgan Lee</strong><small>Sent today</small></div>
               <StatusPill text="Pending" />
             </div>
           </article>
