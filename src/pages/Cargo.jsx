@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import Icon from '../components/Icon.jsx';
 import { DashFrame } from '../components/Layout.jsx';
 import { PageHead, Kpi, SampleTag, StatusPill } from '../components/ui.jsx';
 import { cargoManifest, cargoStatus, matches } from '../data.js';
@@ -26,8 +25,7 @@ export default function Cargo({ trucks }) {
           <div className="panel-head cargo-table-head">
             <div><h2>Cargo by truck</h2><p>Select a truck to review its manifest.</p></div>
             <label className="search-field">
-              <Icon name="search" size={18} />
-              <input id="cargo-search" placeholder="Search truck, shipment, or cargo" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input id="cargo-search" aria-label="Search cargo" placeholder="Search truck, shipment, or cargo" value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
           </div>
           <div className="table-wrap">

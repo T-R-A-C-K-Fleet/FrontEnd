@@ -12,10 +12,6 @@ export default function MapPage() {
       />
       <section className="full-map">
         <MapGraphic />
-        <div className="map-controls">
-          <button aria-label="Zoom in">+</button>
-          <button aria-label="Zoom out">−</button>
-        </div>
       </section>
       <FleetLegend className="full-map-legend">
         <span className="map-source">Sample fleet data</span>

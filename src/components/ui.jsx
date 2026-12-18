@@ -8,7 +8,7 @@ export function PageHead({ eyebrow, title, subtitle, right = null }) {
   return (
     <div className="page-heading">
       <div>
-        <span className="eyebrow">{eyebrow}</span>
+        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h1>{title}</h1>
         <p>{subtitle}</p>
       </div>

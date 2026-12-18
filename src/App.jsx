@@ -46,6 +46,12 @@ export default function App() {
     });
   }, []);
 
+  const assignTruck = useCallback((truckId, driver) => {
+    setTrucks((list) => list.map((truck) =>
+      truck.id === truckId ? { ...truck, assignedDriver: driver } : truck
+    ));
+  }, []);
+
   useEffect(() => {
     if (anchor) document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth' });
   }, [page, anchor]);
@@ -58,7 +64,7 @@ export default function App() {
     case 'overview': return <Overview trucks={trucks} />;
     case 'metrics': return <Metrics trucks={trucks} />;
     case 'map': return <MapPage />;
-    case 'assign': return <Assign {...shared} />;
+    case 'assign': return <Assign {...shared} assignTruck={assignTruck} />;
     case 'cargo': return <Cargo trucks={trucks} />;
     case 'admin': return <Admin {...shared} inviteNotice={inviteNotice} setInviteNotice={setInviteNotice} />;
     default: return <Landing />;
