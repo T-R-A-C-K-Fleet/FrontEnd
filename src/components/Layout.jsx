@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from './Icon.jsx';
+import { canAccessPage, getSession } from '../auth.js';
 
 export function PublicNav({ auth = false }) {
   const [open, setOpen] = useState(false);
@@ -32,11 +33,12 @@ const sideLinks = [
 
 export function DashFrame({ active, children }) {
   const [open, setOpen] = useState(false);
+  const session = getSession();
   return (
     <>
       <aside className={`sidebar ${open ? 'mobile-open' : ''}`}>
         <nav>
-          {sideLinks.map(([id, glyph, label]) => (
+          {sideLinks.filter(([id]) => canAccessPage(session?.role, id)).map(([id, glyph, label]) => (
             <a key={id} href={`#/${id}`} className={`side-link ${active === id ? 'active' : ''}`} title={label} aria-label={label}>
               <Icon name={glyph} size={36} />
               <span>{label}</span>

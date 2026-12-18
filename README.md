@@ -91,3 +91,11 @@ src/
 
 Hash routing means the built `dist/` folder works on any static host, including GitHub Pages,
 with no server rewrites.
+
+## Role-based access
+
+The frontend stores the authenticated role in session storage and restricts dashboard routes and
+sidebar links. Supported roles are `admin`, `fleet_manager`, and `driver`. The login page will use
+`/api/auth/login` when implemented and read the role from the response (or JWT role claims). Until
+the included backend authentication scaffold is implemented, its 501/404 response is treated as
+the local demo-login fallback; this is for UI development only and must not be considered secure.

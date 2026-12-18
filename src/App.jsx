@@ -8,6 +8,7 @@ import MapPage from './pages/MapPage.jsx';
 import Assign from './pages/Assign.jsx';
 import Cargo from './pages/Cargo.jsx';
 import Admin from './pages/Admin.jsx';
+import { canAccessPage, getSession } from './auth.js';
 
 const parseHash = () => {
   const [page, anchor = ''] = window.location.hash.replace(/^#\/?/, '').split('#');
@@ -26,8 +27,10 @@ function useHashRoute() {
 
 export default function App() {
   const { page, anchor } = useHashRoute();
+  const session = getSession();
   const fleetPage = ['overview', 'metrics', 'map', 'assign', 'cargo', 'admin'].includes(page);
-  const { trucks, error, save } = useFleetEdits(fleetPage);
+  const protectedPage = fleetPage;
+  const { trucks, error, save } = useFleetEdits(protectedPage && Boolean(session) && canAccessPage(session?.role, page));
   const [selectedTruck, setSelectedTruck] = useState('TRK-105');
   const [inviteNotice, setInviteNotice] = useState('');
 
@@ -49,6 +52,10 @@ export default function App() {
 
   const shared = { trucks, selectedTruck, setSelectedTruck, linkDevice };
   const renderPage = () => {
+    if (protectedPage && !session) return <Auth go={go} />;
+    if (protectedPage && !canAccessPage(session.role, page)) {
+      return <main style={{ padding: '3rem', textAlign: 'center' }}><h1>Access denied</h1><p>Your role does not have permission to open this page.</p></main>;
+    }
     switch (page) {
       case 'signup': return <Auth signup go={go} />;
       case 'signin': return <Auth go={go} />;
