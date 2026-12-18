@@ -1,8 +1,16 @@
 import { DashFrame } from '../components/Layout.jsx';
 import { PageHead, Kpi, SampleTag, StatusPill, FleetLegend } from '../components/ui.jsx';
 import { MapGraphic, PerformanceChart } from '../components/Charts.jsx';
+import { initialTrucks } from '../data.js';
 
-export default function Overview() {
+export default function Overview({ trucks }) {
+  const changes = trucks.flatMap(truck => {
+    const original = initialTrucks.find(t => t.id === truck.id);
+    const entries = [];
+    if (original && truck.device !== original.device) entries.push(`${truck.id} · Device ${truck.device} linked`);
+    if (truck.assignedDriver) entries.push(`${truck.id} · Assigned to ${truck.assignedDriver}`);
+    return entries;
+  });
   const deliveries = [
     ['SHP-4204', 'TRK-104', 'Electrical supplies', '14:00', '14:20', 'At risk'],
     ['SHP-4201', 'TRK-101', 'Packaged foods', '16:30', '16:30', 'On track'],
@@ -51,6 +59,10 @@ export default function Overview() {
           )}
         </article>
       </section>
+      {changes.length > 0 && <section className="panel fleet-changes">
+        <div className="panel-head"><div><h2>Fleet updates</h2><p>Shared fleet changes</p></div></div>
+        {changes.map(change => <div className="signal-row" key={change}>{change}</div>)}
+      </section>}
     </DashFrame>
   );
 }

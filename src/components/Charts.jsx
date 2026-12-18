@@ -9,17 +9,21 @@ const locations = [
   ['TRK-106', 76, 75, 'West Depot → North Hub', '0 km/h'],
 ];
 
-export function MapGraphic({ compact = false }) {
+export function MapGraphic({ compact = false, trucks = [] }) {
   const [selected, setSelected] = useState(0);
   const location = locations[selected];
+  const truck = trucks.find(t => t.id === location[0]);
   return (
     <div className={'map-graphic ' + (compact ? 'compact' : 'large')}>
+      {compact && <img className="map-preview-image" src="/assets/map-preview.png" alt="Fleet map preview" />}
       {!compact && <>
         {locations.map(([id, x, y], index) => (
           <button key={id} className="map-marker" style={{ left: x + '%', top: y + '%' }}
             aria-label={'View ' + id} onClick={() => setSelected(index)} />
         ))}
         <div className="map-callout" aria-live="polite">
+          {truck?.assignedDriver && <small>Driver · {truck.assignedDriver}</small>}
+          {truck?.status === 'Linked' && <small>Device · {truck.device}</small>}
           <strong>{location[0]} <span className="pill in-transit">● En route</span></strong>
           <span>{location[3]}</span>
           <small>{location[4]} · Updated just now</small>

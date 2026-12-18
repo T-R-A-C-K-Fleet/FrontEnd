@@ -16,7 +16,7 @@ export const metricData = [
   ['Air flow (MAF)', '8.85', 'g/s', 18, '#d9ad38'], ['Fuel level', '55.4', '%', 55, '#76b932'], ['Module voltage', '13.99', 'V', 66, '#d7659b'],
 ];
 
-export const devices = ['IOT-2188', 'IOT-2189', 'IOT-2190'];
+export const devices = ['IOT-2184', 'IOT-2185', 'IOT-2186', 'IOT-2187', 'IOT-2188', 'IOT-2189', 'IOT-2190'];
 
 export const availableDevices = (trucks) =>
   devices.filter((device) => !trucks.some((truck) => truck.device === device));

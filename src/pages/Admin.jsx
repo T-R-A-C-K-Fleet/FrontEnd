@@ -7,15 +7,21 @@ import { availableDevices } from '../data.js';
 export default function Admin({ trucks, selectedTruck, setSelectedTruck, linkDevice, inviteNotice, setInviteNotice }) {
   const [device, setDevice] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [unlinkId, setUnlinkId] = useState('');
 
   const selected = trucks.find((t) => t.id === selectedTruck && t.device === '—');
   const devices = availableDevices(trucks);
   const deviceValue = devices.includes(device) ? device : devices[0] ?? '';
   const linkedCount = trucks.filter((t) => t.device !== '—').length;
+  const linked = trucks.filter(t => t.status === 'Linked');
+  const unlinkTruck = linked.find(t => t.id === unlinkId) || linked[0];
 
-  const handleLink = () => {
+  const handleLink = async () => {
     if (!selected || !deviceValue) return;
-    linkDevice(selected.id, deviceValue);
+    if (!await linkDevice(selected.id, deviceValue)) {
+      setFeedback('Device link could not be saved.');
+      return;
+    }
     setFeedback(`${selected.id} has been linked to ${deviceValue}.`);
     setSelectedTruck(trucks.find((t) => t.device === '—' && t.id !== selected.id)?.id ?? '');
   };
@@ -56,6 +62,16 @@ export default function Admin({ trucks, selectedTruck, setSelectedTruck, linkDev
             <button className="button button-blue" id="admin-link" disabled={!selected || !deviceValue} onClick={handleLink}>Link device</button>
           </div>
           <div className="inline-feedback" id="admin-feedback" aria-live="polite">{feedback}</div>
+          {unlinkTruck && <div className="admin-link-row">
+            <label>Linked truck
+              <select value={unlinkTruck.id} onChange={e => setUnlinkId(e.target.value)}>
+                {linked.map(t => <option key={t.id} value={t.id}>{t.id} · {t.device}</option>)}
+              </select>
+            </label>
+            <button className="button" onClick={async () => {
+              setFeedback(await linkDevice(unlinkTruck.id, '') ? 'Device unlinked.' : 'Device change could not be saved.');
+            }}>Unlink device</button>
+          </div>}
         </article>
 
         <aside className="admin-side">

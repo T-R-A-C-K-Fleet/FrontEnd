@@ -16,9 +16,12 @@ export default function Assign({ trucks, assignTruck }) {
   const [feedback, setFeedback] = useState('');
   const current = trucks.find(t => t.id === selected && assignmentStatus(t) === 'Available');
   const available = trucks.filter(t => assignmentStatus(t) === 'Available');
-  const handleAssign = () => {
+  const handleAssign = async () => {
     if (!current) return;
-    assignTruck(current.id, drivers[driver][0]);
+    if (!await assignTruck(current.id, drivers[driver][0])) {
+      setFeedback('Assignment could not be saved.');
+      return;
+    }
     setFeedback(current.id + ' assigned to ' + drivers[driver][0] + '.');
     setSelected(available.find(t => t.id !== current.id)?.id ?? '');
   };
@@ -56,6 +59,16 @@ export default function Assign({ trucks, assignTruck }) {
           <button className="button button-blue full-button" disabled={!current} onClick={handleAssign}>Assign truck</button>
           {feedback && <p className="inline-feedback" aria-live="polite">{feedback}</p>}
         </aside>
+      </section>
+      <section className="panel fleet-changes">
+        <div className="panel-head"><h2>Current assignments</h2></div>
+        {trucks.filter(t => t.assignedDriver).map(t => <div className="signal-row" key={t.id}>
+          <b>{t.id} · {t.assignedDriver}</b>
+          <button className="button" onClick={async () => {
+            setFeedback(await assignTruck(t.id, '') ? 'Assignment removed.' : 'Assignment could not be saved.');
+          }}>Remove</button>
+        </div>)}
+        {!trucks.some(t => t.assignedDriver) && <p className="empty-state">No new assignments.</p>}
       </section>
     </DashFrame>
   );

@@ -62,6 +62,8 @@ export default function Cargo({ trucks }) {
             <b>{manifest.route}</b>
             <small>{manifest.eta}</small>
           </div>
+          <div className="signal-row"><b>Assigned driver</b><span>{active.assignedDriver || 'Unassigned'}</span></div>
+          <div className="signal-row"><b>Device</b><span>{active.device}</span></div>
           <div className="items-title"><b>Cargo items</b><span>{manifest.items.length} line items</span></div>
           {manifest.items.length ? (
             manifest.items.map(([name, qty, weight]) => (
