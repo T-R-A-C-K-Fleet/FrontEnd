@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { DashFrame } from '../components/Layout.jsx';
 import { PageHead, MetricCard } from '../components/ui.jsx';
-import { useReplay } from '../useReplay.js';
+import { getRulAlert } from '../rulAlerts.js';
+import RulAlertDetails from '../components/RulAlertDetails.jsx';
 
 const signals = [
   ['rpm', 'Engine RPM', 'rpm', 8000, '#e86c78'],
@@ -41,7 +42,8 @@ function Trend({ frames, index }) {
   </article>;
 }
 
-function RulAssessment({ rul }) {
+function RulAssessment({ frame }) {
+  const rul = frame?.rul;
   const estimate = !rul || rul.status === 'calibrating' ? 'Calibrating'
     : rul.status === 'failed' ? 'Threshold reached'
     : rul.rul_s == null ? 'No finite estimate'
@@ -59,6 +61,7 @@ function RulAssessment({ rul }) {
       <strong className="rul-estimate">{estimate}</strong>
       <p>Status · {rul?.status || 'calibrating'}</p>
     </div>
+    <RulAlertDetails alert={getRulAlert(frame)} />
     <h3>Health scores</h3>
     {[['Coolant', rul?.scores?.coolant],
       ['Voltage', rul?.scores?.voltage], ['Airflow', rul?.scores?.airflow]].map(([label, value]) =>
@@ -67,8 +70,7 @@ function RulAssessment({ rul }) {
   </aside>;
 }
 
-export default function Metrics({ trucks }) {
-  const replay = useReplay();
+export default function Metrics({ trucks, replay }) {
   const { frame, frames } = replay;
   const truck = trucks.find(t => t.id === frame?.vehicle_id);
   return <DashFrame active="metrics">
@@ -92,7 +94,7 @@ export default function Metrics({ trucks }) {
             percent={Math.max(0, Math.min(100, (frame[key] || 0) / max * 100))} color={color} />)}</div>
         <Trend frames={frames} index={replay.index} />
       </div>
-      <RulAssessment rul={frame.rul} />
+      <RulAssessment frame={frame} />
     </section>}
   </DashFrame>;
 }

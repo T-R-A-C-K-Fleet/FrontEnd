@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { initialTrucks, availableDrivers, demoDrivers } from '../src/data.js';
+import { getRulAlert } from '../src/rulAlerts.js';
 
 let vite;
 before(async () => {
@@ -24,6 +25,7 @@ for (const [page, expected] of [
     const { default: Component } = await vite.ssrLoadModule('./src/pages/' + page + '.jsx');
     const html = renderToStaticMarkup(createElement(Component, {
       trucks: initialTrucks, selectedTruck: 'TRK-105',
+      replay: { frames: [], index: 0, playing: false, alerts: [], rate: 4 },
       setSelectedTruck: () => {}, assignTruck: () => {}, linkDevice: () => {},
       setInviteNotice: () => {},
     }));
@@ -48,4 +50,20 @@ test('assigned drivers disappear from the available list and return when removed
   assert.ok(!availableDrivers(assigned).some(([driver]) => driver === name));
   assert.equal(availableDrivers(assigned).length, demoDrivers.length - 1);
   assert.ok(availableDrivers(initialTrucks).some(([driver]) => driver === name));
+});
+
+test('RUL alerts explain the threshold and lowest signal in the replay', async () => {
+  const replay = JSON.parse(await readFile(new URL('../public/data/fleet-replay.json', import.meta.url), 'utf8'));
+  const frame = replay.frames.find(f => f.rul.status === 'failed');
+  const alert = getRulAlert(frame);
+  assert.equal(alert.status, 'failed');
+  assert.ok(alert.explanation.includes('2%'));
+  assert.ok(alert.fitted <= 2);
+  assert.ok(alert.details.length > 0);
+  assert.equal(getRulAlert(replay.frames.find(f => f.rul.status === 'stable')), null);
+  const { default: Overview } = await vite.ssrLoadModule('./src/pages/Overview.jsx');
+  const html = renderToStaticMarkup(createElement(Overview, { trucks: initialTrucks, replay: { alerts: [alert] } }));
+  assert.ok(html.includes('RUL simulation alerts'));
+  assert.ok(html.includes('RUL health threshold reached'));
+  assert.ok(html.includes('Airflow'));
 });

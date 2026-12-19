@@ -2,8 +2,9 @@ import { DashFrame } from '../components/Layout.jsx';
 import { PageHead, Kpi, SampleTag, StatusPill, FleetLegend } from '../components/ui.jsx';
 import { MapGraphic, PerformanceChart } from '../components/Charts.jsx';
 import { initialTrucks } from '../data.js';
+import RulAlertDetails from '../components/RulAlertDetails.jsx';
 
-export default function Overview({ trucks }) {
+export default function Overview({ trucks, replay }) {
   const changes = trucks.flatMap(truck => {
     const original = initialTrucks.find(t => t.id === truck.id);
     const entries = [];
@@ -25,6 +26,18 @@ export default function Overview({ trucks }) {
         <Kpi label="Deliveries at risk" value="1" note="Of 3 due today" color="orange-text" />
         <Kpi label="ML maintenance flags" value="2" note="Ranked by criticality" color="red-text" />
       </section>
+      {!!replay?.alerts?.length && <section className="panel simulation-alerts" aria-label="RUL simulation alerts">
+        <div className="panel-head">
+          <div><h2>RUL simulation alerts</h2><p>Recent events from the CSV replay</p></div>
+          <a href="#/metrics" className="sample-tag">View metrics</a>
+        </div>
+        <div className="simulation-alert-list">
+          {replay.alerts.slice(0, 3).map(alert => <article key={alert.time + alert.status}>
+            <p className="alert-timestamp">{alert.vehicle} · {alert.time}</p>
+            <RulAlertDetails alert={alert} />
+          </article>)}
+        </div>
+      </section>}
       <section className="overview-grid">
         <article className="panel map-panel">
           <div className="panel-head">

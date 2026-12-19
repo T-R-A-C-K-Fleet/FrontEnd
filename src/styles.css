@@ -285,6 +285,14 @@ input[type=radio] { width: 17px; height: 17px; margin: 0; accent-color: var(--bl
 .replay-controls input[type="range"] { flex: 1 1 120px; min-width: 90px; accent-color: #4599e2; }
 .rul-estimate { font-size: 19px !important; }
 .fleet-changes { margin-top: 14px; padding: 16px; }
+.simulation-alerts { margin-bottom: 14px; }
+.simulation-alert-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; }
+.alert-timestamp { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+.rul-alert-details { border: 1px solid #efd09a; border-radius: 10px; background: #fff7e9; color: #704813; padding: 11px 12px; margin: 8px 0; font-size: 12px; line-height: 1.4; }
+.rul-alert-details.critical { background: #fff0f0; border-color: #efc4c4; color: #8e3030; }
+.rul-alert-details p { margin-top: 4px; }
+.rul-signal-detail { display: grid; gap: 2px; border-top: 1px solid currentColor; margin-top: 7px; padding-top: 6px; }
+.rul-signal-detail small { font-size: 11px; }
 .dashboard-overview .overview-grid {
   grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
 }

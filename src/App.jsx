@@ -4,6 +4,7 @@ import Landing from './pages/Landing.jsx';
 import Auth from './pages/Auth.jsx';
 import Overview from './pages/Overview.jsx';
 import Metrics from './pages/Metrics.jsx';
+import { useReplay } from './useReplay.js';
 import MapPage from './pages/MapPage.jsx';
 import Assign from './pages/Assign.jsx';
 import Cargo from './pages/Cargo.jsx';
@@ -27,6 +28,7 @@ function useHashRoute() {
 
 export default function App() {
   const { page, anchor } = useHashRoute();
+  const replay = useReplay(['overview', 'metrics'].includes(page));
   const session = getSession();
   const fleetPage = ['overview', 'metrics', 'map', 'assign', 'cargo', 'admin'].includes(page);
   const protectedPage = fleetPage;
@@ -59,8 +61,8 @@ export default function App() {
     switch (page) {
       case 'signup': return <Auth signup go={go} />;
       case 'signin': return <Auth go={go} />;
-      case 'overview': return <Overview trucks={trucks} />;
-      case 'metrics': return <Metrics trucks={trucks} />;
+      case 'overview': return <Overview trucks={trucks} replay={replay} />;
+      case 'metrics': return <Metrics trucks={trucks} replay={replay} />;
       case 'map': return <MapPage trucks={trucks} />;
       case 'assign': return <Assign {...shared} assignTruck={assignTruck} />;
       case 'cargo': return <Cargo trucks={trucks} />;
