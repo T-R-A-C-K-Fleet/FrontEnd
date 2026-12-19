@@ -2,27 +2,29 @@ import { useState } from 'react';
 import { DashFrame } from '../components/Layout.jsx';
 import { PageHead, SampleTag, StatusPill } from '../components/ui.jsx';
 import AssignmentTable, { assignmentStatus } from '../components/AssignmentTable.jsx';
-
-const drivers = [
-  ['Jordan Ellis', 'DRV-024 · No truck assigned'],
-  ['Alex Rivera', 'DRV-025 · No truck assigned'],
-  ['Morgan Lee', 'DRV-026 · No truck assigned'],
-];
+import { availableDrivers } from '../data.js';
 
 export default function Assign({ trucks, assignTruck }) {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState('TRK-101');
-  const [driver, setDriver] = useState(0);
+  const [driver, setDriver] = useState('');
+  const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState('');
   const current = trucks.find(t => t.id === selected && assignmentStatus(t) === 'Available');
   const available = trucks.filter(t => assignmentStatus(t) === 'Available');
+  const freeDrivers = availableDrivers(trucks);
+  const currentDriver = freeDrivers.find(([name]) => name === driver) || freeDrivers[0];
   const handleAssign = async () => {
-    if (!current) return;
-    if (!await assignTruck(current.id, drivers[driver][0])) {
+    if (!current || !currentDriver || saving) return;
+    setSaving(true);
+    const saved = await assignTruck(current.id, currentDriver[0]);
+    setSaving(false);
+    if (!saved) {
       setFeedback('Assignment could not be saved.');
       return;
     }
-    setFeedback(current.id + ' assigned to ' + drivers[driver][0] + '.');
+    setFeedback(current.id + ' assigned to ' + currentDriver[0] + '.');
+    setDriver('');
     setSelected(available.find(t => t.id !== current.id)?.id ?? '');
   };
 
@@ -42,9 +44,10 @@ export default function Assign({ trucks, assignTruck }) {
           <div className="panel-head"><div><h2>Assignment details</h2><p>Review the driver and truck before assigning.</p></div></div>
           <label className="field-label">Driver
             <div className="driver-select">
-              <strong>{drivers[driver][0]}</strong><small>{drivers[driver][1]}</small>
-              <select aria-label="Driver" value={driver} onChange={e => setDriver(Number(e.target.value))}>
-                {drivers.map(([name],i) => <option key={name} value={i}>{name}</option>)}
+              <strong>{currentDriver?.[0] || 'No available drivers'}</strong><small>{currentDriver?.[1] || 'All drivers are assigned'}</small>
+              <select aria-label="Driver" value={currentDriver?.[0] || ''} disabled={!currentDriver || saving} onChange={e => setDriver(e.target.value)}>
+                {!currentDriver && <option value="">No available drivers</option>}
+                {freeDrivers.map(([name]) => <option key={name} value={name}>{name}</option>)}
               </select>
             </div>
           </label>
@@ -56,7 +59,7 @@ export default function Assign({ trucks, assignTruck }) {
                 <div key={label}><span>{label}</span><b>{value}</b></div>)}
             </> : <strong>No available truck</strong>}
           </div>
-          <button className="button button-blue full-button" disabled={!current} onClick={handleAssign}>Assign truck</button>
+          <button className="button button-blue full-button" disabled={!current || !currentDriver || saving} onClick={handleAssign}>Assign truck</button>
           {feedback && <p className="inline-feedback" aria-live="polite">{feedback}</p>}
         </aside>
       </section>

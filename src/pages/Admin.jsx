@@ -81,10 +81,10 @@ export default function Admin({ trucks, selectedTruck, setSelectedTruck, linkDev
             </div>
             <form id="invite-form" onSubmit={handleInvite}>
               <div className="field-row">
-                <label>First name<input name="first" placeholder="Alex" required /></label>
-                <label>Last name<input name="last" placeholder="Rivera" required /></label>
+                <label>First name<input name="first" placeholder="Ahmed" required /></label>
+                <label>Last name<input name="last" placeholder="Mansour" required /></label>
               </div>
-              <label>Work email<input type="email" name="email" placeholder="alex.rivera@example.com" required /></label>
+              <label>Work email<input type="email" name="email" placeholder="ahmed.mansour@example.com" required /></label>
               <label>
                 Role
                 <select name="role" defaultValue="Fleet manager">
@@ -100,7 +100,7 @@ export default function Admin({ trucks, selectedTruck, setSelectedTruck, linkDev
           <article className="panel pending-card">
             <b>Pending invitation</b>
             <div>
-              <div><strong>Morgan Lee</strong><small>Sent today</small></div>
+              <div><strong>Noura Ali</strong><small>Sent today</small></div>
               <StatusPill text="Pending" />
             </div>
           </article>

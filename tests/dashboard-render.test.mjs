@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
-import { initialTrucks } from '../src/data.js';
+import { initialTrucks, availableDrivers, demoDrivers } from '../src/data.js';
 
 let vite;
 before(async () => {
@@ -40,4 +40,12 @@ test('CSV replay contains ordered frames and RUL scores', async () => {
     assert.ok(index === 0 || frame.elapsed >= replay.frames[index - 1].elapsed);
     assert.ok(frame.rul.health_index >= 0 && frame.rul.health_index <= 1);
   }
+});
+
+test('assigned drivers disappear from the available list and return when removed', () => {
+  const name = demoDrivers[0][0];
+  const assigned = initialTrucks.map((truck, index) => index === 0 ? { ...truck, assignedDriver: name } : truck);
+  assert.ok(!availableDrivers(assigned).some(([driver]) => driver === name));
+  assert.equal(availableDrivers(assigned).length, demoDrivers.length - 1);
+  assert.ok(availableDrivers(initialTrucks).some(([driver]) => driver === name));
 });

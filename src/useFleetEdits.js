@@ -62,8 +62,10 @@ export function useFleetEdits(enabled) {
           migrated = true;
         }
         if (active) { setTrucks(applyEdits(edits)); setError(''); }
-      } catch {
-        if (active) setError('Fleet changes could not be loaded. Check that the backend is running.');
+      } catch (failure) {
+        if (active) setError(failure instanceof TypeError
+          ? 'Could not connect to the backend.'
+          : 'Could not load fleet changes. ' + failure.message);
       } finally { busy = false; }
     };
     refresh();
@@ -85,8 +87,10 @@ export function useFleetEdits(enabled) {
       });
       setError('');
       return true;
-    } catch {
-      setError('The fleet change could not be saved. Check that the backend is running.');
+    } catch (failure) {
+      setError(failure instanceof TypeError
+        ? 'Could not connect to the backend.'
+        : 'Could not save the fleet change. ' + failure.message);
       return false;
     }
   }, []);

@@ -18,6 +18,15 @@ export const metricData = [
 
 export const devices = ['IOT-2184', 'IOT-2185', 'IOT-2186', 'IOT-2187', 'IOT-2188', 'IOT-2189', 'IOT-2190'];
 
+export const demoDrivers = [
+  ['Omar Hassan', 'DRV-024 · No truck assigned'],
+  ['Youssef Mahmoud', 'DRV-025 · No truck assigned'],
+  ['Khaled El-Sayed', 'DRV-026 · No truck assigned'],
+];
+
+export const availableDrivers = trucks =>
+  demoDrivers.filter(([name]) => !trucks.some(truck => truck.assignedDriver === name));
+
 export const availableDevices = (trucks) =>
   devices.filter((device) => !trucks.some((truck) => truck.device === device));
 

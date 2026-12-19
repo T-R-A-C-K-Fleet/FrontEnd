@@ -87,11 +87,11 @@ export default function Auth({ signup = false, go }) {
             </div>
             {signup ? (
               <div className="field-row">
-                <label>First Name<input name="first" placeholder="John" required /></label>
-                <label>Last Name<input name="last" placeholder="Doe" required /></label>
+                <label>First Name<input name="first" placeholder="Ahmed" required /></label>
+                <label>Last Name<input name="last" placeholder="Mansour" required /></label>
               </div>
             ) : null}
-            <label>Organization Email<input type="email" name="email" placeholder="john.doe@track.org" required /></label>
+            <label>Organization Email<input type="email" name="email" placeholder="ahmed.mansour@track.org" required /></label>
             <label>Password<input type="password" name="password" placeholder="Password" required /></label>
             {error && <p role="alert">{error}</p>}
             <button className="button button-blue auth-submit" type="submit">{signup ? 'Sign up' : 'Login'}</button>
